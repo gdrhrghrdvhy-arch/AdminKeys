@@ -88,8 +88,8 @@ jobs:
                   applicationId "com.example.adminkeys"
                   minSdk 24
                   targetSdk 34
-                  versionCode 5
-                  versionName "1.4"
+                  versionCode 6
+                  versionName "1.5"
               }
 
               buildTypes {
@@ -225,8 +225,7 @@ jobs:
 
           class MainActivity : AppCompatActivity() {
 
-              // ==== НАСТРОЙКИ ====
-              private val BASE_URL = "https://heoxide.gamer.free/api/admin.php"
+              private val BASE_URL = "https://heoxide.infinityfreeapp.com/api/admin.php"
               private val SECRET   = "He_Oxide_S3cr3t_2026!x9"
 
               private val UA = "Mozilla/5.0 (Linux; Android 10; SM-G973F) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
@@ -299,8 +298,8 @@ jobs:
                   c.setRequestProperty("User-Agent", UA)
                   c.setRequestProperty("Accept", "application/json, text/plain, */*")
                   c.setRequestProperty("Accept-Language", "ru-RU,ru;q=0.9,en;q=0.8")
-                  c.setRequestProperty("Referer", "https://heoxide.gamer.free/")
-                  c.setRequestProperty("Origin", "https://heoxide.gamer.free")
+                  c.setRequestProperty("Referer", "https://heoxide.infinityfreeapp.com/")
+                  c.setRequestProperty("Origin", "https://heoxide.infinityfreeapp.com")
                   c.setRequestProperty("X-Admin-Secret", SECRET)
               }
 
