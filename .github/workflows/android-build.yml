@@ -88,8 +88,8 @@ jobs:
                   applicationId "com.example.adminkeys"
                   minSdk 24
                   targetSdk 34
-                  versionCode 2
-                  versionName "1.1"
+                  versionCode 3
+                  versionName "1.2"
               }
 
               buildTypes {
@@ -222,15 +222,20 @@ jobs:
           import java.text.SimpleDateFormat
           import java.util.Date
           import java.util.concurrent.Executors
+          import javax.crypto.Cipher
+          import javax.crypto.spec.IvParameterSpec
+          import javax.crypto.spec.SecretKeySpec
 
           class MainActivity : AppCompatActivity() {
 
+              // ==== НАСТРОЙКИ ====
               private val BASE_URL = "https://heoxide.byethost14.com/api/admin.php"
               private val SECRET   = "He_Oxide_S3cr3t_2026!x9"
 
               private val UA = "Mozilla/5.0 (Linux; Android 10; SM-G973F) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
 
               private val ex = Executors.newSingleThreadExecutor()
+              private var sessionCookie: String? = null
 
               private lateinit var logView: TextView
               private lateinit var keyInput: EditText
@@ -303,36 +308,77 @@ jobs:
                   c.setRequestProperty("X-Admin-Secret", SECRET)
               }
 
+              private fun toBytes(hex: String): ByteArray {
+                  val out = ByteArray(hex.length / 2)
+                  for (i in out.indices) {
+                      out[i] = hex.substring(i * 2, i * 2 + 2).toInt(16).toByte()
+                  }
+                  return out
+              }
+
+              private fun toHex(bytes: ByteArray): String {
+                  val sb = StringBuilder()
+                  for (b in bytes) sb.append("%02x".format(b))
+                  return sb.toString()
+              }
+
+              private fun isChallenge(text: String): Boolean =
+                  text.contains("toNumbers") && text.contains("_test=")
+
+              private fun solveChallenge(html: String): String? {
+                  val re = Regex("""toNumbers\(\s*"([0-9a-fA-F]+)"\s*\)""")
+                  val ms = re.findAll(html).map { it.groupValues[1] }.toList()
+                  if (ms.size < 3) return null
+                  return try {
+                      val a = toBytes(ms[0])
+                      val b = toBytes(ms[1])
+                      val c = toBytes(ms[2])
+                      val cipher = Cipher.getInstance("AES/CBC/NoPadding")
+                      val key = SecretKeySpec(a, "AES")
+                      val iv = IvParameterSpec(b)
+                      cipher.init(Cipher.DECRYPT_MODE, key, iv)
+                      val dec = cipher.doFinal(c)
+                      toHex(dec)
+                  } catch (e: Exception) {
+                      log("solveChallenge ERR: ${e.message}")
+                      null
+                  }
+              }
+
+              private fun http(method: String, params: Map<String, String>?): String {
+                  val c = URL(BASE_URL).openConnection() as HttpURLConnection
+                  c.requestMethod = method
+                  applyHeaders(c)
+                  if (!sessionCookie.isNullOrEmpty()) {
+                      c.setRequestProperty("Cookie", sessionCookie!!)
+                  }
+                  if (method == "POST" && params != null) {
+                      c.doOutput = true
+                      c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
+                      c.outputStream.use { it.write(encode(params).toByteArray()) }
+                  }
+                  val code = c.responseCode
+                  val stream = if (code in 200..299) c.inputStream else c.errorStream
+                  return stream.bufferedReader().use(BufferedReader::readText)
+              }
+
               private fun post(params: Map<String, String>) {
                   ex.execute {
                       try {
                           log("→ ${params["action"]}")
-
-                          // 1) POST с браузерными заголовками + X-Admin-Secret
-                          var c = URL(BASE_URL).openConnection() as HttpURLConnection
-                          c.requestMethod = "POST"
-                          c.doOutput = true
-                          applyHeaders(c)
-                          c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
-                          c.outputStream.use { it.write(encode(params).toByteArray()) }
-
-                          var code = c.responseCode
-                          var stream = if (code in 200..299) c.inputStream else c.errorStream
-                          var text = stream.bufferedReader().use(BufferedReader::readText)
-
-                          // 2) если POST режет WAF — пробуем GET с query
-                          if (code == 403 || code == 405) {
-                              log("POST дал $code, пробую GET...")
-                              val query = encode(params + mapOf("secret" to SECRET))
-                              c = URL("$BASE_URL?$query").openConnection() as HttpURLConnection
-                              c.requestMethod = "GET"
-                              applyHeaders(c)
-                              code = c.responseCode
-                              stream = if (code in 200..299) c.inputStream else c.errorStream
-                              text = stream.bufferedReader().use(BufferedReader::readText)
+                          var text = http("POST", params)
+                          if (isChallenge(text)) {
+                              log("JS challenge, решаю...")
+                              val cv = solveChallenge(text)
+                              if (cv == null) {
+                                  log("не смог решить challenge")
+                              } else {
+                                  sessionCookie = "_test=$cv"
+                                  log("cookie получен, повторяю запрос")
+                                  text = http("POST", params)
+                              }
                           }
-
-                          log("← $code ${pretty(text)}")
+                          log("← ${pretty(text)}")
                       } catch (e: Exception) {
                           log("ERR: ${e.message}")
                       }
