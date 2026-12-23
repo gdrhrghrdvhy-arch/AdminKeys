@@ -88,24 +88,19 @@ jobs:
                   applicationId "com.example.adminkeys"
                   minSdk 24
                   targetSdk 34
-                  versionCode 1
-                  versionName "1.0"
+                  versionCode 2
+                  versionName "1.1"
               }
 
               buildTypes {
-                  release {
-                      minifyEnabled false
-                  }
+                  release { minifyEnabled false }
               }
 
               compileOptions {
                   sourceCompatibility JavaVersion.VERSION_17
                   targetCompatibility JavaVersion.VERSION_17
               }
-
-              kotlinOptions {
-                  jvmTarget = '17'
-              }
+              kotlinOptions { jvmTarget = '17' }
           }
 
           dependencies {
@@ -180,61 +175,33 @@ jobs:
                           android:layout_height="wrap_content"/>
                   </LinearLayout>
 
-                  <Button
-                      android:id="@+id/btnCreate"
-                      android:text="Создать ключ"
-                      android:layout_width="match_parent"
-                      android:layout_height="wrap_content"/>
+                  <Button android:id="@+id/btnCreate" android:text="Создать ключ"
+                      android:layout_width="match_parent" android:layout_height="wrap_content"/>
 
-                  <Button
-                      android:id="@+id/btnExtend"
-                      android:text="Продлить ключ"
-                      android:layout_width="match_parent"
-                      android:layout_height="wrap_content"/>
+                  <Button android:id="@+id/btnExtend" android:text="Продлить ключ"
+                      android:layout_width="match_parent" android:layout_height="wrap_content"/>
 
-                  <Button
-                      android:id="@+id/btnDelete"
-                      android:text="Удалить ключ"
-                      android:layout_width="match_parent"
-                      android:layout_height="wrap_content"/>
+                  <Button android:id="@+id/btnDelete" android:text="Удалить ключ"
+                      android:layout_width="match_parent" android:layout_height="wrap_content"/>
 
-                  <Button
-                      android:id="@+id/btnFreeze"
-                      android:text="Заморозить ключ"
-                      android:layout_width="match_parent"
-                      android:layout_height="wrap_content"/>
+                  <Button android:id="@+id/btnFreeze" android:text="Заморозить ключ"
+                      android:layout_width="match_parent" android:layout_height="wrap_content"/>
 
-                  <Button
-                      android:id="@+id/btnUnfreeze"
-                      android:text="Разморозить ключ"
-                      android:layout_width="match_parent"
-                      android:layout_height="wrap_content"/>
+                  <Button android:id="@+id/btnUnfreeze" android:text="Разморозить ключ"
+                      android:layout_width="match_parent" android:layout_height="wrap_content"/>
 
-                  <Button
-                      android:id="@+id/btnResetHwid"
-                      android:text="Сбросить привязку HWID"
-                      android:layout_width="match_parent"
-                      android:layout_height="wrap_content"/>
+                  <Button android:id="@+id/btnResetHwid" android:text="Сбросить привязку HWID"
+                      android:layout_width="match_parent" android:layout_height="wrap_content"/>
 
-                  <Button
-                      android:id="@+id/btnList"
-                      android:text="Список ключей"
-                      android:layout_width="match_parent"
-                      android:layout_height="wrap_content"/>
+                  <Button android:id="@+id/btnList" android:text="Список ключей"
+                      android:layout_width="match_parent" android:layout_height="wrap_content"/>
 
-                  <Button
-                      android:id="@+id/btnClear"
-                      android:text="Очистить лог"
-                      android:layout_width="match_parent"
-                      android:layout_height="wrap_content"/>
+                  <Button android:id="@+id/btnClear" android:text="Очистить лог"
+                      android:layout_width="match_parent" android:layout_height="wrap_content"/>
 
-                  <TextView
-                      android:id="@+id/log"
-                      android:textSize="12sp"
-                      android:textIsSelectable="true"
-                      android:paddingTop="12dp"
-                      android:layout_width="match_parent"
-                      android:layout_height="wrap_content"/>
+                  <TextView android:id="@+id/log" android:textSize="12sp"
+                      android:textIsSelectable="true" android:paddingTop="12dp"
+                      android:layout_width="match_parent" android:layout_height="wrap_content"/>
               </LinearLayout>
           </ScrollView>
           EOF
@@ -258,9 +225,10 @@ jobs:
 
           class MainActivity : AppCompatActivity() {
 
-              // ==== НАСТРОЙКИ ====
               private val BASE_URL = "https://heoxide.byethost14.com/api/admin.php"
               private val SECRET   = "He_Oxide_S3cr3t_2026!x9"
+
+              private val UA = "Mozilla/5.0 (Linux; Android 10; SM-G973F) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
 
               private val ex = Executors.newSingleThreadExecutor()
 
@@ -285,7 +253,6 @@ jobs:
                           "hours"  to hoursInput.text.toString().ifBlank { "0" }
                       ))
                   }
-
                   findViewById<Button>(R.id.btnExtend).setOnClickListener {
                       post(mapOf(
                           "action" to "extend",
@@ -294,27 +261,21 @@ jobs:
                           "hours"  to hoursInput.text.toString().ifBlank { "0" }
                       ))
                   }
-
                   findViewById<Button>(R.id.btnDelete).setOnClickListener {
                       post(mapOf("action" to "delete", "key" to keyInput.text.toString().trim()))
                   }
-
                   findViewById<Button>(R.id.btnFreeze).setOnClickListener {
                       post(mapOf("action" to "freeze", "key" to keyInput.text.toString().trim()))
                   }
-
                   findViewById<Button>(R.id.btnUnfreeze).setOnClickListener {
                       post(mapOf("action" to "unfreeze", "key" to keyInput.text.toString().trim()))
                   }
-
                   findViewById<Button>(R.id.btnResetHwid).setOnClickListener {
                       post(mapOf("action" to "reset_hwid", "key" to keyInput.text.toString().trim()))
                   }
-
                   findViewById<Button>(R.id.btnList).setOnClickListener {
                       post(mapOf("action" to "list"))
                   }
-
                   findViewById<Button>(R.id.btnClear).setOnClickListener {
                       logView.text = ""
                   }
@@ -325,28 +286,51 @@ jobs:
                   runOnUiThread { logView.append("[$ts] $line\n") }
               }
 
+              private fun encode(params: Map<String, String>): String =
+                  params.entries.joinToString("&") {
+                      URLEncoder.encode(it.key, "UTF-8") + "=" +
+                      URLEncoder.encode(it.value, "UTF-8")
+                  }
+
+              private fun applyHeaders(c: HttpURLConnection) {
+                  c.connectTimeout = 15000
+                  c.readTimeout = 15000
+                  c.setRequestProperty("User-Agent", UA)
+                  c.setRequestProperty("Accept", "application/json, text/plain, */*")
+                  c.setRequestProperty("Accept-Language", "ru-RU,ru;q=0.9,en;q=0.8")
+                  c.setRequestProperty("Referer", "https://heoxide.byethost14.com/")
+                  c.setRequestProperty("Origin", "https://heoxide.byethost14.com")
+                  c.setRequestProperty("X-Admin-Secret", SECRET)
+              }
+
               private fun post(params: Map<String, String>) {
                   ex.execute {
                       try {
-                          val data = params + mapOf("secret" to SECRET)
-                          val body = data.entries.joinToString("&") {
-                              URLEncoder.encode(it.key, "UTF-8") + "=" +
-                              URLEncoder.encode(it.value, "UTF-8")
-                          }
-
                           log("→ ${params["action"]}")
 
-                          val c = URL(BASE_URL).openConnection() as HttpURLConnection
+                          // 1) POST с браузерными заголовками + X-Admin-Secret
+                          var c = URL(BASE_URL).openConnection() as HttpURLConnection
                           c.requestMethod = "POST"
-                          c.connectTimeout = 15000
-                          c.readTimeout = 15000
                           c.doOutput = true
+                          applyHeaders(c)
                           c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
-                          c.outputStream.use { it.write(body.toByteArray()) }
+                          c.outputStream.use { it.write(encode(params).toByteArray()) }
 
-                          val code = c.responseCode
-                          val stream = if (code in 200..299) c.inputStream else c.errorStream
-                          val text = stream.bufferedReader().use(BufferedReader::readText)
+                          var code = c.responseCode
+                          var stream = if (code in 200..299) c.inputStream else c.errorStream
+                          var text = stream.bufferedReader().use(BufferedReader::readText)
+
+                          // 2) если POST режет WAF — пробуем GET с query
+                          if (code == 403 || code == 405) {
+                              log("POST дал $code, пробую GET...")
+                              val query = encode(params + mapOf("secret" to SECRET))
+                              c = URL("$BASE_URL?$query").openConnection() as HttpURLConnection
+                              c.requestMethod = "GET"
+                              applyHeaders(c)
+                              code = c.responseCode
+                              stream = if (code in 200..299) c.inputStream else c.errorStream
+                              text = stream.bufferedReader().use(BufferedReader::readText)
+                          }
 
                           log("← $code ${pretty(text)}")
                       } catch (e: Exception) {
@@ -357,9 +341,7 @@ jobs:
 
               private fun pretty(raw: String): String = try {
                   if (raw.startsWith("{")) JSONObject(raw).toString(2) else raw
-              } catch (_: Exception) {
-                  raw
-              }
+              } catch (_: Exception) { raw }
           }
           EOF
 
